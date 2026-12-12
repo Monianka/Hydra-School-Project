@@ -1,8 +1,10 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const Course = require('../models/Course');
+const CourseSession = require('../models/CourseSession');
 const InviteToken = require('../models/InviteTokens');
 const requireAdmin = require('../middleware/requireAdmin');
 const hashInviteToken = require('../utils/hashInviteToken');
@@ -159,6 +161,37 @@ router.post('/invitations', requireAdmin, async(req, res) => {
       return res.status(404).json({ message: 'Active course not found' });
     }
 
+    let verifiedSessionId = null;
+
+    if (bookingMode === 'admin_selected') {
+      if (!sessionId) {
+        return res.status(400).json({
+          message: 'sessionId is required for admin_selected booking mode',
+        });
+      }
+
+      if (!mongoose.isValidObjectId(sessionId)) {
+        return res.status(400).json({
+          message: 'sessionId must be a valid MongoDB ObjectId',
+        });
+      }
+
+      const courseSession = await CourseSession.findOne({
+        _id: sessionId,
+        courseId: course._id,
+        active: true,
+        startsAt: { $gt: new Date() },
+      }).lean();
+
+      if (!courseSession) {
+        return res.status(400).json({
+          message: 'Valid future course session not found',
+        });
+      }
+
+      verifiedSessionId = courseSession._id.toString();
+    }
+
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + days);
 
@@ -179,7 +212,7 @@ router.post('/invitations', requireAdmin, async(req, res) => {
       courseSnapshot,
       language,
       bookingMode,
-      sessionId,
+      sessionId: verifiedSessionId,
       expiresAt,
       oneTime,
       source,

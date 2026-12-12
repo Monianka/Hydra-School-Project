@@ -9,8 +9,10 @@ import { translations } from "../translations";
 import "./CustomerConsent.css";
 
 const CustomerConsent: React.FC = () => {
-    const { language } = useLanguage();
-    const t = translations[language].consent;
+    const { language: siteLanguage } = useLanguage();
+    const [inviteLanguage, setInviteLanguage] = useState<'en' | 'pl' | null>(null);
+const language = inviteLanguage ?? siteLanguage;
+const t = translations[language].consent;
     const { token } = useParams<{ token: string }>();
     const [loading, setLoading] = useState(true);
     const [linkValid, setLinkValid] = useState(false);
@@ -37,16 +39,19 @@ const CustomerConsent: React.FC = () => {
         }
 
         validateConsentToken(token)
-            .then(() => {
-                setLinkValid(true);
-            })
+            .then((data) => {
+    if (data.language === 'en' || data.language === 'pl') {
+        setInviteLanguage(data.language);
+    }
+    setLinkValid(true);
+})
             .catch(() => {
                 setError(t.invalidToken);
             })
             .finally(() => {
                 setLoading(false);
             });
-    }, [token, t.invalidToken, t.missingToken]);
+    }, [token,siteLanguage, translations[siteLanguage].consent.invalidToken, translations[siteLanguage].consent.missingToken]);
 
     const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value, type } = event.target;

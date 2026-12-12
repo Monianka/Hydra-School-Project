@@ -6,6 +6,7 @@ const consentRoutes = require("./routes/consentRoutes");
 const inviteTokenRoutes = require("./routes/inviteTokenRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const adminCourseRoutes = require("./routes/adminCourseRoutes");
+const adminCourseSessionRoutes = require('./routes/adminCourseSessionRoute')
 
 const app = express();
 const cors = require("cors");
@@ -93,5 +94,6 @@ app.use("/api/consent", consentRoutes);
 app.use("/api/invite-tokens", inviteTokenRoutes);
 app.use("/api/admin/courses", adminCourseRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/admin/course-sessions", adminCourseSessionRoutes)
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));

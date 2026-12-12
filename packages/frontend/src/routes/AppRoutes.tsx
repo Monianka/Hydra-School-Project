@@ -13,6 +13,7 @@ import AdminLogin from '../pages/AdminLogin';
 import AdminDashboard from '../pages/AdminDashboard';
 import ProtectedAdminRoute from './ProtectedAdminRoute';
 import AdminLayout from '../components/admin/AdminLayout';
+import CreateInvitation from '../pages/CreateInvitation';
 
 const LegacyLanguageRedirect = () => {
   const location = useLocation();
@@ -49,6 +50,10 @@ const AppRoutes = () => {
         <Route
         path = "dashboard"
         element = {<AdminDashboard/>}
+        />
+        <Route
+        path = "invitations/new"
+        element = {<CreateInvitation/>}
         />
         </Route>
       </Routes>

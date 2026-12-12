@@ -6,6 +6,7 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "seed:courses": "node scripts/seedCourses.js",
+    "seed:sessions": "node scripts/seedCourseSessions.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
