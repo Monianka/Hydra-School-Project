@@ -602,6 +602,105 @@
   }
 }
 
+.invitation-ready {
+  width: min(100%, 760px);
+  padding: 24px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-card-bg);
+}
+
+.invitation-ready h2 {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: #e8f7f2;
+  color: var(--admin-success);
+  font-size: 19px;
+}
+
+.invitation-ready-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  gap: 12px 20px;
+  margin: 0 0 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.invitation-ready-summary dt {
+  color: var(--admin-text-secondary);
+}
+
+.invitation-ready-summary dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.invitation-ready-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.invitation-ready-link {
+  display: flex;
+  gap: 10px;
+}
+
+.invitation-ready-link input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border-strong);
+  border-radius: 6px;
+  background: var(--admin-page-bg);
+  color: var(--admin-text);
+  font: inherit;
+}
+
+.invitation-copy-button {
+  min-height: 44px;
+  min-width: 110px;
+  padding: 10px 16px;
+  border: 1px solid var(--admin-primary);
+  border-radius: 6px;
+  background: var(--admin-card-bg);
+  color: var(--admin-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invitation-copy-button:hover {
+  background: var(--admin-info-bg);
+}
+
+.admin-content .invitation-copy-error {
+  margin-top: 12px;
+  color: #c23b3b;
+}
+
+@media (max-width: 640px) {
+  .invitation-ready {
+    padding: 16px;
+  }
+
+  .invitation-ready-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .invitation-ready-summary dd {
+    margin-bottom: 12px;
+  }
+
+  .invitation-ready-link {
+    flex-direction: column;
+  }
+}
+
 .admin-menu-toggle {
   display: none; /* Na komputerze przycisk jest ukryty. */
 }

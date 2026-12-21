@@ -4,7 +4,11 @@ import {
   getAdminCourseSessions,
   AdminCourseSession,
 } from "../services/adminCourseSessions";
-import { createInvitation, CreateInvitationData } from "../services/admin";
+import {
+  createInvitation,
+  CreateInvitationData,
+  InvitationSummary,
+} from "../services/admin";
 
 function formatSessionDate(startsAt: string): string {
   return new Intl.DateTimeFormat("en-GB", {
@@ -34,6 +38,10 @@ const CreateInvitation: React.FC = () => {
   const [generatedLink, setGeneratedLink] = useState("");
   const [invitationError, setInvitationError] = useState("");
   const [creatingInvitation, setCreatingInvitation] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
+  const [invitationSummary, setInvitationSummary] =
+    useState<InvitationSummary | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -114,19 +122,11 @@ const CreateInvitation: React.FC = () => {
       sessionId: bookingMode === "admin_selected" ? sessionId : null,
       source: "manual",
     };
-    const sessionChanged =
-      previousInvitationDataRef.current?.sessionId !== invitationData.sessionId;
-    const languageChanged =
-      previousInvitationDataRef.current?.language !== invitationData.language;
-    const expireChange =
-      previousInvitationDataRef.current?.expiresInDays !==
-      invitationData.expiresInDays;
-    if (
-      invitationKeyRef.current === null ||
-      sessionChanged ||
-      languageChanged ||
-      expireChange
-    ) {
+    const invitationDataChanged =
+      JSON.stringify(previousInvitationDataRef.current) !==
+      JSON.stringify(invitationData);
+
+    if (invitationKeyRef.current === null || invitationDataChanged) {
       invitationKeyRef.current = crypto.randomUUID();
     }
     previousInvitationDataRef.current = invitationData;
@@ -137,6 +137,7 @@ const CreateInvitation: React.FC = () => {
       setCreatingInvitation(true);
       const result = await createInvitation(invitationData, idempotencyKey);
       setGeneratedLink(result.link);
+      setInvitationSummary(result.invitation);
       setStep(3);
     } catch {
       setInvitationError(
@@ -147,6 +148,37 @@ const CreateInvitation: React.FC = () => {
       setCreatingInvitation(false);
     }
   }
+
+  async function handleCopyLink() {
+    try {
+      setCopyError("");
+      await navigator.clipboard.writeText(generatedLink);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+      setCopyError("Could not copy the link. Please copy it manually.");
+    }
+  }
+
+  function handleNewInvitation() {
+    setGeneratedLink("");
+    setStep(1);
+    setLanguage("en");
+    setBookingMode("student_selects");
+    setExpiresInDays(14);
+    setCourseSlug("");
+    setSessionId("");
+    setCopied(false);
+    setCopyError("");
+    setInvitationError("");
+    invitationKeyRef.current = null;
+    previousInvitationDataRef.current = null;
+    setInvitationSummary(null);
+  }
+
+  const selectedSession = sessions.find(
+    (session) => session.id === invitationSummary?.sessionId,
+  );
 
   return (
     <section aria-labelledby="create-invitation-title">
@@ -376,7 +408,46 @@ const CreateInvitation: React.FC = () => {
           </button>
         </section>
       )}
-      {step === 3 && generatedLink && <p>Invitation Link: {generatedLink}</p>}
+      {step === 3 && generatedLink && (
+        <section className="invitation-ready" aria-labelledby="invitation-ready-title">
+          <h2 id="invitation-ready-title">Invitation created successfully</h2>
+          <dl className="invitation-ready-summary">
+          {invitationSummary && (
+            <>
+              <dt>Course</dt>
+              <dd>{invitationSummary.courseSnapshot.name}</dd>
+              <dt>Form language</dt>
+              <dd>{invitationSummary.language === "en" ? "English" : "Polish"}</dd>
+              <dt>Expires on</dt>
+              <dd>{formatSessionDate(invitationSummary.expiresAt)}</dd>
+            </>
+          )}
+          {selectedSession && (
+            <>
+              <dt>Date</dt>
+              <dd>{formatSessionDate(selectedSession.startsAt)}</dd>
+              <dt>Location</dt>
+              <dd>{selectedSession.location}</dd>
+            </>
+          )}
+          </dl>
+          <label className="invitation-ready-label" htmlFor="generated-invitation-link">
+            Invitation link
+          </label>
+          <div className="invitation-ready-link">
+            <input id="generated-invitation-link" value={generatedLink} readOnly />
+            <button type="button" onClick={handleCopyLink} className="invitation-copy-button">
+              {!copied ? "Copy link" : "Copied!"}
+            </button>
+          </div>
+          {copyError && <p className="invitation-copy-error" role="alert">{copyError}</p>}
+          <div className="invitation-actions">
+            <button type="button" onClick={handleNewInvitation}>
+              Create new invitation
+            </button>
+          </div>
+        </section>
+      )}
     </section>
   );
 };
